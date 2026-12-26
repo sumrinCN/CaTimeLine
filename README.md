@@ -8,13 +8,15 @@ CA 虚构企划旗下的视觉小说 / 解谜闯关游戏 Demo。世界线出现
 
 **下载方式**：到 [Releases 页面](https://github.com/sumrinCN/CaTimeLine/releases) 选择压缩包：
 
-| 压缩包 | 内容 | 适用 |
-| --- | --- | --- |
-| `CaTimeLine-Launcher.zip` | 启动器（必下） | 想自己导入数据包的玩家 |
-| `CaTimeLine-Vol1.zip` | 启动器 + 第一卷数据包 | 直接玩第一卷 |
-| `CaTimeLine-DouyinSP1.zip` | 启动器 + 抖音特别篇数据包 | 直接玩抖音特别篇 |
-| `CaTimeLine-Demo.zip` | 独立 Demo（无需启动器） | 只想快速试玩 |
-| `CaTimeLine-Full.zip` | 全部文件与素材 | 收藏/二次创作 |
+每个版本独立发布，在 [Releases 页面](https://github.com/sumrinCN/CaTimeLine/releases) 下载：
+
+| 版本 | 压缩包 | 内容 | 适用 |
+| --- | --- | --- | --- |
+| [启动器 v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-launcher) | `CaTimeLine-Launcher.zip` | 启动器（必下） | 想自己导入数据包的玩家 |
+| [第一卷 v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-vol1) | `CaTimeLine-Vol1.zip` | 启动器 + 第一卷数据包 | 直接玩第一卷 |
+| [抖音特别篇 v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-douyinsp1) | `CaTimeLine-DouyinSP1.zip` | 启动器 + 抖音特别篇数据包 | 直接玩抖音特别篇 |
+| [Demo v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-demo) | `CaTimeLine-Demo.zip` | 独立 Demo（无需启动器） | 只想快速试玩 |
+| [完整合集 v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-full) | `CaTimeLine-Full.zip` | 全部文件与素材 | 收藏/二次创作 |
 
 解压后双击 `启动游戏.bat`（Windows）或 `启动游戏.command`（macOS）即可在浏览器中开始游戏，无需安装。使用启动器时，在界面内导入对应的 `.json` 数据包即可。
 
