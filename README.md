@@ -6,6 +6,15 @@ CA 虚构企划旗下的视觉小说 / 解谜闯关游戏 Demo。世界线出现
 
 ## 快速开始
 
+**最简单的方式**：到 [Releases 页面](https://github.com/sumrinCN/CaTimeLine/releases) 下载最新压缩包，解压后：
+
+- Windows：双击 `启动游戏.bat`（或直接双击 `launcher.html`）
+- macOS：双击 `启动游戏.command`（或直接双击 `launcher.html`）
+
+即可在浏览器中开始游戏，无需安装任何东西。
+
+其他方式：
+
 - **推荐方式**：用浏览器打开 `launcher.html`（启动器），在启动器中加载数据包：
   - `时空校准者-第一卷.json`（CA-VOL1）
   - `时空校准者-抖音特别篇.json`（CA-DY-SP1）
