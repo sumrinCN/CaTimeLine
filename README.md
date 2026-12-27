@@ -19,7 +19,7 @@ CA 虚构企划旗下的视觉小说 / 解谜闯关游戏 Demo。世界线出现
 | [Demo v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-demo) | `CaTimeLine-Demo.zip` | 独立 Demo（无需启动器） | 只想快速试玩 |
 | [完整合集 v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-full) | `CaTimeLine-Full.zip` | 全部文件与素材 | 收藏/二次创作 |
 
-解压后双击 `启动游戏.bat`（Windows）或 `启动游戏.command`（macOS）即可在浏览器中开始游戏，无需安装。使用启动器时，在界面内导入对应的 `.json` 数据包即可。
+解压后双击 `launcher.html` 即可在浏览器中打开启动器，无需安装（Windows / macOS 均如此）。在启动器界面内导入对应的 `.json` 数据包即可。
 
 其他方式：
 
