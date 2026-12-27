@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>时空校准者 · 抖音特别篇：推荐流异常</title>
+<style>:root{
+  --bg:#060912; --panel:#0d1426; --panel2:#111c34; --line:rgba(120,150,255,.18);
+  --txt:#dfe8ff; --dim:#8aa0cc; --accent:#5b8cff; --accent2:#7CFFB2; --bad:#ff6b8a; --warn:#ffcf6b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+  font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+button{font-family:inherit}
+a{color:var(--accent)}
+
+/* ============ 通用按钮 / 面板 ============ */
+.ca-btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+  border-radius:10px;padding:9px 14px;cursor:pointer;font-size:14px;transition:.15s}
+.ca-btn:hover{border-color:var(--accent);box-shadow:0 0 14px rgba(91,140,255,.35)}
+.ca-btn.ghost{background:transparent;padding:7px 11px}
+.ca-btn.finish{background:linear-gradient(90deg,#2b6cff,#5b8cff);border:none;font-weight:700;
+  box-shadow:0 0 18px rgba(91,140,255,.5)}
+.ca-btn.finish:disabled{filter:grayscale(.6);cursor:not-allowed;box-shadow:none}
+.ca-btn.primary{background:linear-gradient(90deg,#1f9d6b,#39d98a);border:none;font-weight:700;color:#04130c}
+
+/* ============ 启动器外壳 ============ */
+.launcher{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;
+  background:
+    radial-gradient(1100px 560px at 82% -12%, rgba(91,140,255,.18), transparent 60%),
+    radial-gradient(900px 520px at -8% 112%, rgba(124,255,178,.12), transparent 55%),
+    var(--bg)}
+.launcher::before{content:"";position:absolute;inset:0;z-index:0;opacity:.5;
+  background-image:linear-gradient(rgba(120,150,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,150,255,.05) 1px,transparent 1px);
+  background-size:42px 42px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 42%, #000 38%, transparent 100%);
+  mask-image:radial-gradient(ellipse 80% 70% at 50% 42%, #000 38%, transparent 100%);
+  animation:gridDrift 20s linear infinite}
+@keyframes gridDrift{to{background-position:42px 42px}}
+.launcher>*{position:relative;z-index:1}
+
+.l-head{padding:16px 22px;display:flex;align-items:center;gap:14px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(13,20,38,.65),rgba(13,20,38,.15));
+  backdrop-filter:blur(8px)}
+.l-logo{width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:23px;background:linear-gradient(135deg,#1f9d6b,#5b8cff);
+  box-shadow:0 0 22px rgba(91,140,255,.5)}
+.l-titlewrap h1{font-size:20px;margin:0;letter-spacing:1px;font-weight:800}
+.l-titlewrap .l-sub{color:var(--dim);font-size:11.5px;margin-top:2px;letter-spacing:.3px}
+.l-head-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.l-iconbtn{width:42px;height:42px;flex:none;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--txt);font-size:20px;line-height:1;cursor:pointer;
+  display:none;align-items:center;justify-content:center;transition:.15s}
+.l-iconbtn:hover{border-color:var(--accent);box-shadow:0 0 14px rgba(91,140,255,.35)}
+.l-menu{display:none}
+.l-musicbtn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--txt);border-radius:999px;padding:9px 18px;cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
+.l-musicbtn:hover{border-color:var(--accent);box-shadow:0 0 16px rgba(91,140,255,.35)}
+.l-musicbtn.on{background:linear-gradient(90deg,#1f9d6b,#39d98a);border:none;color:#04130c;
+  box-shadow:0 0 18px rgba(57,217,138,.45)}
+.l-musicbtn .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.l-musicbtn .eq i{width:3px;height:4px;background:currentColor;border-radius:2px;animation:eq 1s ease-in-out infinite}
+.l-musicbtn .eq i:nth-child(2){animation-delay:.18s}
+.l-musicbtn .eq i:nth-child(3){animation-delay:.36s}
+@keyframes eq{0%,100%{height:4px}50%{height:12px}}
+
+.l-body{flex:1;display:flex;min-height:0;position:relative}
+.l-main{flex:1;position:relative;display:flex;flex-direction:column;min-width:0}
+.l-drawer{width:362px;padding:26px 24px;overflow:auto;
+  border-left:1px solid var(--line);background:rgba(8,12,24,.32)}
+.l-drawer-head{display:none}
+.l-openbtn{width:auto;padding:14px 26px;font-size:15px}
+.l-openlabel{margin-top:14px;color:var(--dim);font-size:13px;line-height:1.6;padding:0 8px}
+.l-music-note{display:none}
+.l-section{margin-bottom:28px}
+.l-section h3{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:2px;margin:0 0 14px;
+  display:flex;align-items:center;gap:9px}
+.l-section h3::before{content:"";width:14px;height:2px;background:var(--accent);border-radius:2px}
+.l-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.l-card code{word-break:break-all;background:#060b18;padding:10px 12px;border-radius:10px;display:block;
+  font-size:12px;color:var(--accent2);margin-top:4px;max-height:130px;overflow:auto;border:1px solid var(--line)}
+.l-keyinput{width:100%;background:#060b18;border:1px solid var(--line);color:var(--txt);
+  border-radius:10px;padding:12px;font-family:monospace;font-size:12px;resize:vertical;min-height:72px;line-height:1.5}
+.l-keyinput:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,140,255,.15)}
+.l-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.l-hint{color:var(--dim);font-size:12.5px;line-height:1.7}
+.l-hint b{color:var(--warn)}
+.l-packcard{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.l-packpill{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-size:13px;font-weight:700;
+  padding:7px 14px;border-radius:999px;background:rgba(91,140,255,.14);color:var(--accent);
+  border:1px solid rgba(91,140,255,.3);letter-spacing:1px}
+.l-progress{font-size:13px;color:var(--dim)}
+.l-progress .done{color:var(--accent2);font-weight:700;font-size:15px}
+.l-err{color:var(--bad);font-size:12px;min-height:16px;margin-top:8px}
+
+.l-stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;
+  background:radial-gradient(820px 600px at 50% 42%, rgba(13,20,38,.6), #04060d 70%)}
+.l-stage iframe{width:100%;height:100%;border:none}
+.l-empty{text-align:center;color:var(--dim);max-width:480px;padding:20px;line-height:1.7}
+.l-empty .l-orb{width:118px;height:118px;margin:0 auto 22px;border-radius:50%;
+  background:conic-gradient(from 0deg,#5b8cff,#7CFFB2,#5b8cff);
+  -webkit-mask:radial-gradient(circle 50px at 50% 50%, transparent 98%, #000 100%);
+  mask:radial-gradient(circle 50px at 50% 50%, transparent 98%, #000 100%);
+  animation:spin 6s linear infinite;filter:drop-shadow(0 0 22px rgba(91,140,255,.55))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.l-empty h2{color:var(--txt);font-size:22px;margin:0 0 10px;font-weight:800}
+.l-empty .l-note{background:rgba(255,107,138,.1);border:1px solid rgba(255,107,138,.28);color:#ffb3c4;
+  border-radius:12px;padding:10px 14px;font-size:12.5px;margin:16px auto;display:inline-block}
+.l-empty .l-cta{margin-top:8px}
+
+/* ============ 二级菜单抽屉 + 移动端适配 ============ */
+@media (max-width: 860px){
+  html,body{overflow:auto}
+  .l-head{padding:11px 13px;gap:10px}
+  .l-logo{width:38px;height:38px;font-size:20px;border-radius:11px}
+  .l-titlewrap h1{font-size:16px;letter-spacing:.5px}
+  .l-titlewrap .l-sub{display:none}
+  .l-head-right{gap:8px}
+  .l-menu{display:inline-flex}
+  .l-musicbtn{padding:9px 13px;font-size:0}
+  .l-musicbtn .eq{height:13px}
+  .l-music-txt{display:none}
+  .l-music-note{display:inline;font-size:16px;margin-right:2px}
+
+  /* 密钥面板：桌面端为右侧栏，移动端收为右侧滑出抽屉 */
+  .l-drawer{position:fixed;top:0;right:0;height:100%;width:86%;max-width:360px;z-index:60;
+    transform:translateX(100%);transition:transform .28s ease;
+    border-left:1px solid var(--line);background:var(--panel);
+    box-shadow:-24px 0 60px rgba(0,0,0,.55)}
+  .l-drawer.open{transform:translateX(0)}
+  .l-drawer-ov{position:fixed;inset:0;z-index:55;display:none;
+    background:rgba(2,4,10,.55);backdrop-filter:blur(2px)}
+  .l-drawer-ov.show{display:block}
+  .l-drawer-head{display:flex;align-items:center;justify-content:space-between;
+    margin:-26px -24px 22px;padding:15px 18px;border-bottom:1px solid var(--line);
+    font-weight:700;font-size:15px}
+  .l-drawer-head .l-iconbtn{display:inline-flex}
+
+  .l-empty{padding:16px}
+  .l-empty .l-orb{width:94px;height:94px;margin-bottom:18px}
+  .l-empty h2{font-size:19px}
+  .l-empty .l-note{display:block;margin:14px auto}
+  .l-openbtn{width:100%;padding:16px;font-size:16px}
+  .l-openlabel{padding:0 6px}
+}
+@media (max-width: 420px){
+  .l-empty h2{font-size:17px}
+  .l-empty .l-hint{font-size:12.5px}
+}
+
+/* ============ 游戏 HUD / 舞台 ============ */
+.ca-topbar{position:relative;display:flex;align-items:center;padding:10px 16px;
+  background:linear-gradient(180deg,rgba(13,20,38,.95),rgba(13,20,38,.7));border-bottom:1px solid var(--line)}
+.ca-brand{font-weight:700;letter-spacing:.5px}
+.ca-topbtns{margin-left:auto;display:flex;gap:8px}
+.ca-hud{display:flex;align-items:center;gap:18px;padding:10px 16px;background:rgba(8,12,24,.85);
+  border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ca-hud-left{flex:1;min-width:240px}
+.ca-lvname{font-weight:700;margin-bottom:6px}
+.ca-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.ca-lvtab{position:relative;width:46px;height:46px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel);color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ca-lvtab .ca-lvnum{font-size:16px;font-weight:800}
+.ca-lvtab .ca-lvmark{position:absolute;top:-6px;right:-6px;font-size:12px}
+.ca-lvtab.active{border-color:var(--accent);box-shadow:0 0 12px rgba(91,140,255,.4)}
+.ca-lvtab.locked{opacity:.4;cursor:not-allowed}
+.ca-hud-right{display:flex;align-items:center;gap:14px}
+.ca-stab{min-width:240px}
+.ca-stab-label{font-size:12px;color:var(--dim);margin-bottom:4px}
+.ca-stab-track{height:14px;background:#060b18;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.ca-stab-fill{height:100%;width:0;transition:width .35s,background .35s;background:linear-gradient(90deg,#5b8cff,#b48cff)}
+.ca-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;background:#04060d;min-height:0}
+.ca-stage canvas{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 0 40px rgba(0,0,0,.6);background:#04060d}
+.ca-prompt{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(8,12,24,.85);
+  border:1px solid var(--line);padding:7px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
+.ca-prompt b{color:var(--accent2)}
+.ca-float{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ca-floattxt{position:absolute;top:30%;left:50%;transform:translateX(-50%);background:rgba(8,12,24,.9);
+  border:1px solid var(--accent2);color:var(--accent2);padding:8px 18px;border-radius:20px;font-size:15px;
+  animation:floatUp 1.4s ease-out forwards}
+@keyframes floatUp{0%{opacity:0;top:42%}15%{opacity:1}100%{opacity:0;top:18%}}
+.ca-log{position:absolute;top:12px;right:12px;width:210px;background:rgba(8,12,24,.7);
+  border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;max-height:160px;overflow:auto}
+.ca-logline{padding:2px 0;color:var(--dim)}
+.ca-logline.pos{color:var(--accent2)}.ca-logline.neg{color:var(--bad)}
+
+/* ============ 覆盖层 ============ */
+.ca-dialogue,.ca-help-ov,.ca-win-ov{position:absolute;inset:0;background:rgba(3,5,12,.82);
+  display:none;align-items:center;justify-content:center;z-index:30;backdrop-filter:blur(3px)}
+.ca-dialogue.show,.ca-help-ov.show,.ca-win-ov.show{display:flex}
+.ca-dialogue{flex-direction:column;align-items:stretch;justify-content:flex-end;padding:0 0 40px}
+.ca-dlg-port{height:200px;display:flex;align-items:flex-end;justify-content:center}
+.ca-dlg-port img{height:200px;border-radius:14px 14px 0 0;box-shadow:0 0 30px rgba(91,140,255,.4);object-fit:cover}
+.ca-dlg-port.none{display:none}
+.ca-dlg-body{max-width:720px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:18px 22px;width:90%}
+.ca-dlg-name{color:var(--accent2);font-weight:700;margin-bottom:8px}
+.ca-dlg-text{line-height:1.8;font-size:15px}
+.ca-dlg-next{text-align:right;color:var(--dim);font-size:12px;margin-top:10px}
+.ca-help-box,.ca-win-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:24px;max-width:520px;width:90%}
+.ca-help-box h3,.ca-win-title{margin:0 0 14px;font-size:20px}
+.ca-help-box ul{line-height:1.9;color:var(--txt);padding-left:20px}
+.ca-help-box li{margin-bottom:4px}.ca-help-box b{color:var(--accent2)}
+.ca-win-title{color:var(--accent2);text-align:center;font-size:24px}
+.ca-win-sub{text-align:center;color:var(--dim);margin-bottom:12px}
+.ca-win-text{line-height:1.8;margin-bottom:14px}
+.ca-win-key{background:#060b18;border:1px solid var(--line);border-radius:10px;padding:10px;
+  font-size:12px;color:var(--dim);margin-bottom:14px}
+.ca-win-key code{color:var(--accent2);word-break:break-all;display:block;margin-top:6px}
+.ca-win-box .ca-btn{width:100%}
+
+/* ============ 移动端触控（启动器内嵌 iframe 无键盘，必须屏上操作） ============ */
+.ca-touch{display:none}
+.ca-touch-on .ca-touch{display:block}
+@media (max-width: 860px){ .ca-touch{display:block} }
+.ca-touch{position:absolute;inset:0;z-index:20;pointer-events:none}
+.ca-touch .ca-tbtn{pointer-events:auto;user-select:none;-webkit-user-select:none;touch-action:none;
+  background:rgba(18,28,52,.62);border:1px solid var(--line);color:var(--txt);border-radius:14px;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.1s}
+.ca-touch .ca-tbtn:active{background:var(--accent);color:#04130c;transform:scale(.94)}
+.ca-touch .ca-pad{position:absolute;left:14px;bottom:18px;width:156px;height:156px;
+  display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:6px}
+.ca-touch .ca-pad .up{grid-area:1/2/2/3}
+.ca-touch .ca-pad .left{grid-area:2/1/3/2}
+.ca-touch .ca-pad .right{grid-area:2/3/3/4}
+.ca-touch .ca-pad .down{grid-area:3/2/4/3}
+.ca-touch .ca-pad .ca-tbtn{font-size:22px}
+.ca-touch .ca-actions{position:absolute;right:14px;bottom:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.ca-touch .ca-actions .ca-tbtn.act{width:98px;height:98px;border-radius:50%;font-size:15px;
+  background:linear-gradient(135deg,#2b6cff,#5b8cff);border:none;color:#fff;box-shadow:0 0 20px rgba(91,140,255,.55)}
+.ca-touch .ca-scenes{display:flex;gap:6px}
+.ca-touch .ca-scenes .ca-tbtn{padding:8px 11px;font-size:12px}
+.ca-touch .ca-scenes .ca-tbtn.on{background:var(--accent2);color:#04130c;border-color:transparent}
+
+/* ---- 竖屏兜底：若玩家坚持竖屏，仍用「场景区 / 控制区」上下分区 ----
+   canvas 在 stage 内垂直居中，控件贴 stage 底部；屏幕越矮二者重叠越多，
+   给 stage 预留底部控制区高度后，canvas 自动上移，控件落在下方留白。 */
+@media (max-width: 860px) and (orientation: portrait){
+  .ca-touch-on .ca-stage{padding-bottom:154px}
+  .ca-touch-on .ca-prompt{bottom:162px}   /* 提示条移到控制区上方，避免被方向键盖住 */
+  .ca-touch .ca-pad{width:138px;height:138px;left:12px;bottom:12px}
+  .ca-touch .ca-pad .ca-tbtn{font-size:20px}
+  .ca-touch .ca-actions{right:12px;bottom:12px;gap:9px}
+  .ca-touch .ca-actions .ca-tbtn.act{width:86px;height:86px;font-size:14px}
+}
+
+/* ============ 竖屏引导横屏 / 横屏纯色控制带（彻底消除按钮遮挡） ============
+   思路：把「横屏游玩」提到主路径 —— 竖屏时给一层明显的旋转引导并隐藏控件；
+   横屏时给舞台左右各留一条纯色控制带，canvas 收缩居中，方向键/交互键贴在这两条
+   带上，按钮背后只有纯色背景，不会再压住任何场景内容。 */
+.ca-rotate{display:none;position:fixed;inset:0;z-index:25;align-items:center;justify-content:center;
+  padding:24px;text-align:center;
+  background:radial-gradient(700px 480px at 50% 40%, rgba(20,34,66,.97), #04060d 72%)}
+.ca-rotate-box{max-width:340px}
+.ca-rotate-ico{width:76px;height:76px;margin:0 auto 18px;border-radius:20px;font-size:44px;
+  display:flex;align-items:center;justify-content:center;color:#04130c;
+  background:linear-gradient(135deg,#5b8cff,#7CFFB2);box-shadow:0 0 30px rgba(91,140,255,.5);
+  animation:caRot 2.4s ease-in-out infinite}
+@keyframes caRot{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+.ca-rotate h2{margin:0 0 10px;font-size:22px;letter-spacing:1px}
+.ca-rotate p{color:var(--dim);font-size:13.5px;line-height:1.8;margin:0 0 8px}
+.ca-rotate p b{color:var(--accent2)}
+.ca-rotate .ca-rotate-sub{font-size:12px;color:#6c82ad;margin-bottom:18px}
+.ca-rotate .ca-btn{font-size:13px}
+
+/* 竖屏（真触屏且未选择「仍要竖屏」）：显示引导、隐藏控件 */
+@media (orientation: portrait){
+  .ca-istouch.ca-touch-on:not(.ca-portrait-ok) .ca-rotate{display:flex}
+  .ca-istouch.ca-touch-on:not(.ca-portrait-ok) .ca-touch{display:none}
+}
+
+/* 横屏（真触屏）：左右纯色控制带 + 控件落在带内 */
+@media (orientation: landscape){
+  .ca-istouch.ca-touch-on .ca-stage{padding-left:148px;padding-right:148px}
+  .ca-istouch.ca-touch-on .ca-pad{left:8px;bottom:14px;width:132px;height:132px}
+  .ca-istouch.ca-touch-on .ca-pad .ca-tbtn{font-size:19px}
+  .ca-istouch.ca-touch-on .ca-actions{right:8px;bottom:14px;gap:8px}
+  .ca-istouch.ca-touch-on .ca-actions .ca-tbtn.act{width:86px;height:86px;font-size:14px}
+  .ca-istouch.ca-touch-on .ca-scenes .ca-tbtn{padding:7px 9px;font-size:11px}
+  .ca-istouch.ca-touch-on .ca-prompt{bottom:14px}
+  .ca-istouch.ca-touch-on .ca-log{right:auto;left:8px;top:8px;width:132px;font-size:11px;max-height:120px}
+}
+
+/* 手机端顶栏/HUD 紧凑化：容纳新增的「↻ 重来」按钮 */
+@media (max-width: 860px){
+  .ca-topbar{padding:7px 10px}
+  .ca-brand{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ca-topbtns{gap:5px;flex:none}
+  .ca-topbtns .ca-btn.ghost{padding:6px 8px;font-size:12px}
+  .ca-hud{padding:7px 10px;gap:10px}
+  .ca-hud-left{min-width:150px}
+  .ca-stab{min-width:150px}
+  .ca-hud-right{gap:8px}
+  .ca-btn.finish{padding:8px 10px;font-size:12px}
+  .ca-lvtab{width:38px;height:38px}
+}
+
+.ca-win-key{display:none!important}
+</style>
+</head>
+<body>
+<div id="game" style="height:100vh;display:flex;flex-direction:column"></div>
+<script>/* ============================================================
+ * CA 核心：关卡包密钥（状态编解码 + 关卡包编码）
+ * 设计原则：性能与可行性优先，不做防破解。
+ * 同一状态永远生成同一密钥；密钥可无损还原全部进度。
+ * 密钥格式： CA1-<校验位>-<base64url(payload)>
+ *   payload = JSON { v:1, mus:bool, pack:"关卡包编码", n:总关数, lv:{ <关号>:{s,d,f:{...}} } }
+ * 启动器不预知关卡内容，仅依赖本模块即可从密钥反查“关卡包编码 / 总关数 / 续玩关号”。
+ * ============================================================ */
+window.CACore = (function () {
+  var PREFIX = 'CA1';
+
+  function b64e(str) {
+    return btoa(unescape(encodeURIComponent(str)))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64d(b) {
+    b = b.replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    return decodeURIComponent(escape(atob(b)));
+  }
+  // 轻量校验位（base36 单字符），用于拦截手滑/损坏，不做安全用途
+  function chk(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return (h % 36).toString(36).toUpperCase();
+  }
+
+  function encode(state) {
+    var payload = {
+      v: 1,
+      mus: !!state.mus,
+      pack: state.pack || '',
+      n: state.n || 0,
+      lv: state.lv || {}
+    };
+    var body = b64e(JSON.stringify(payload));
+    return PREFIX + '-' + chk(body) + '-' + body;
+  }
+
+  function decode(key) {
+    if (!key) return null;
+    key = String(key).trim();
+    var m = key.match(/^CA1-([0-9A-Z])-([A-Za-z0-9\-_]+)$/);
+    if (!m) return null;
+    if (chk(m[2]) !== m[1]) return null;
+    try {
+      var o = JSON.parse(b64d(m[2]));
+      return { v: o.v || 1, mus: !!o.mus, pack: o.pack || '', n: o.n || 0, lv: o.lv || {} };
+    } catch (e) { return null; }
+  }
+
+  function newState(packCode, total) {
+    return { v: 1, mus: true, pack: packCode || '', n: total || 0, lv: {} };
+  }
+
+  // 第 id 关解锁条件：第 1 关恒可玩；其余需上一关已校准(d=true)
+  function isUnlocked(state, id) {
+    if (id <= 1) return true;
+    var prev = state.lv[id - 1];
+    return !!(prev && prev.d);
+  }
+
+  // 总关数取自密钥自带的 n（由关卡包写入），启动器无需预知关卡
+  function progress(state) {
+    var done = 0, known = 0;
+    for (var k in state.lv) {
+      if (state.lv.hasOwnProperty(k)) {
+        known++;
+        if (state.lv[k].d) done++;
+      }
+    }
+    // total=0 表示旧版密钥未记录总关数（启动器据此走兼容显示，不谎报 1/1）
+    return { done: done, total: state.n || 0, known: known };
+  }
+
+  // 续玩关号：第一个未完成的关；全通关则停在最后一关
+  function nextLevel(state) {
+    var i = 1;
+    while (state.lv[i] && state.lv[i].d) i++;
+    var n = state.n || 0;
+    if (n && i > n) return n;
+    return i;
+  }
+
+  return {
+    PREFIX: PREFIX,
+    encode: encode,
+    decode: decode,
+    newState: newState,
+    isUnlocked: isUnlocked,
+    progress: progress,
+    nextLevel: nextLevel
+  };
+})();
+</script>
+<script>/* ============================================================
+ * CA 引擎：队长操控 / 三时空 / 时光稳定度 / 立绘对话 / 关卡流程
+ * 由“关卡包”调用：CAEngine.init(rootEl, packData, opts)
+ *   packData: { code, title, subtitle, characters, intro, levels:[...] }
+ *   opts:     { music:{path,parent}, onSave(key), onExit(), isStandalone() }
+ * 设计：开放式玩法——没有固定答案，每次交互按 act() 返回判定稳定度；
+ *       稳定度 ≥ goal 即解锁“执行校准·过关”。进度写入密钥，可无损还原。
+ * ============================================================ */
+window.CAEngine = (function () {
+  'use strict';
+
+  var SCENES = ['past', 'present', 'future'];
+  var SCENE_LABEL = { past: '过去', present: '现在', future: '未来' };
+
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  function init(root, pack, opts) {
+    opts = opts || {};
+    var music = opts.music || { path: '', parent: null };
+    var Core = window.CACore;
+
+    // ---- 状态 ----
+    var params = new URLSearchParams(location.search);
+    // 密钥来源：独立打开用 ?key=；启动器 iframe(srcdoc 无 query) 用注入的 window.__bootKey。
+    // 两处都必须读到，否则密钥永远不生效 → 每次都从第 1 关重开。
+    var bootKey = params.get('key') || window.__bootKey || '';
+    var state = Core.decode(bootKey) || Core.newState(pack.code, pack.levels.length);
+    // 密钥属于别的关卡包时忽略其进度，避免关号越界导致黑屏
+    if (state.pack && state.pack !== pack.code) state = Core.newState(pack.code, pack.levels.length);
+    if (!state.pack) state.pack = pack.code;
+    if (!state.lv) state.lv = {};
+    state.n = pack.levels.length; // 总关数写进密钥：启动器无需预知关卡即可显示 1/N
+
+    var eng = {
+      pack: pack,
+      state: state,
+      curLevelId: null,
+      curLevel: null,
+      curScene: 'present',
+      player: { x: 480, y: 300, w: 34, h: 34, sp: 4 },
+      flags: {},
+      stability: 0,
+      goal: 80,
+      log: [],
+      running: false,
+      keys: {},
+      musicOn: state.mus !== false
+    };
+
+    // 返回原始存储值（非布尔）：既支持 if(flag) 真值判断，也支持取回数字计数（如声序 seq）
+    eng.flag = function (id) { return eng.flags[id]; };
+    eng.setFlag = function (id, v) { eng.flags[id] = v; };
+    eng.add = function (d, label) {
+      eng.stability = clamp(eng.stability + d, -80, 120);
+      if (label) {
+        var sign = d >= 0 ? '+' : '';
+        eng.log.unshift({ t: (label || '') + ' ' + sign + d, d: d });
+        eng.log = eng.log.slice(0, 8);
+      }
+      updateHUD();
+      persist();   // 每次判定实时写回密钥：中途退出/载入都能还原到「玩到哪一步」
+    };
+    eng.notify = function (msg) { floatText(msg); };
+    eng.setScene = function (s) { eng.curScene = s; renderScene(); updateHUD(); };
+    eng.dialogue = function (who, text, cb) { showDialogue(who, text, cb); };
+
+    // ---- DOM 骨架 ----
+    root.innerHTML = '';
+    root.appendChild(el('div', 'ca-topbar',
+      '<div class="ca-brand">⏳ ' + pack.title + '</div>' +
+      '<div class="ca-topbtns">' +
+      '<button id="ca-music" class="ca-btn ghost" title="音乐开关">🎵</button>' +
+      '<button id="ca-help" class="ca-btn ghost" title="玩法">？</button>' +
+      '<button id="ca-restart" class="ca-btn ghost" title="重来本关（回到初始状态）">重来</button>' +
+      '<button id="ca-exit" class="ca-btn ghost" title="暂停">暂停</button>' +
+      '</div>'));
+    root.appendChild(el('div', 'ca-hud',
+      '<div class="ca-hud-left">' +
+      '<div class="ca-lvname" id="ca-lvname">—</div>' +
+      '<div class="ca-tabs" id="ca-tabs"></div>' +
+      '</div>' +
+      '<div class="ca-hud-right">' +
+      '<div class="ca-stab">' +
+      '<div class="ca-stab-label">时光稳定度 <span id="ca-stabnum">0</span>% / <span id="ca-goal">80</span>%</div>' +
+      '<div class="ca-stab-track"><div class="ca-stab-fill" id="ca-fill"></div></div>' +
+      '</div>' +
+      '<button id="ca-finish" class="ca-btn finish" disabled>执行校准 · 过关</button>' +
+      '</div>'));
+    var stage = el('div', 'ca-stage');
+    var canvas = el('canvas'); canvas.width = 960; canvas.height = 540;
+    canvas.id = 'ca-canvas';
+    stage.appendChild(canvas);
+    stage.appendChild(el('div', 'ca-prompt', ''));
+    var floatLayer = el('div', 'ca-float'); stage.appendChild(floatLayer);
+    var logBox = el('div', 'ca-log'); logBox.style.display = 'none'; stage.appendChild(logBox);
+    root.appendChild(stage);
+
+    var ctx = canvas.getContext('2d');
+
+    // ---- 音乐：启动器统一接管；独立打开时自带 ----
+    var audioEl = null;
+    function ensureAudio() {
+      if (audioEl) return audioEl;
+      if (music.parent && music.parent !== window) {
+        // 委托父窗口（启动器）播放，避免双音
+        try { music.parent.postMessage({ type: 'ca-music', cmd: 'play' }, '*'); } catch (e) {}
+        return null;
+      }
+      if (!music.path) return null; // 无音源（如包内未内嵌音频，统一由启动器托管）
+      audioEl = new Audio(music.path);
+      audioEl.loop = true; audioEl.volume = 0.55;
+      return audioEl;
+    }
+    function playMusic() {
+      eng.musicOn = true; state.mus = true;
+      var a = ensureAudio();
+      if (a) { var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+      else if (music.parent && music.parent !== window) {
+        try { music.parent.postMessage({ type: 'ca-music', cmd: 'play' }, '*'); } catch (e) {}
+      }
+      var mb = document.getElementById('ca-music'); if (mb) mb.textContent = '🎵';
+    }
+    function muteMusic() {
+      eng.musicOn = false; state.mus = false;
+      if (audioEl) audioEl.pause();
+      if (music.parent && music.parent !== window) {
+        try { music.parent.postMessage({ type: 'ca-music', cmd: 'mute' }, '*'); } catch (e) {}
+      }
+      var mb = document.getElementById('ca-music'); if (mb) mb.textContent = '🔇';
+    }
+    // 浏览器自动播放策略：首次用户手势后自动开声
+    function firstGesture() {
+      if (eng.musicOn) playMusic();
+      window.removeEventListener('pointerdown', firstGesture);
+      window.removeEventListener('keydown', firstGesture);
+    }
+    window.addEventListener('pointerdown', firstGesture);
+    window.addEventListener('keydown', firstGesture);
+
+    document.getElementById('ca-music').onclick = function () {
+      if (eng.musicOn) muteMusic(); else playMusic();
+    };
+    document.getElementById('ca-help').onclick = function () { showHelp(); };
+    document.getElementById('ca-restart').onclick = function () { restartLevel(); };
+    document.getElementById('ca-exit').onclick = function () { doExit(); };
+
+    // ---- 关卡选择 ----
+    function buildTabs() {
+      var tabs = document.getElementById('ca-tabs');
+      tabs.innerHTML = '';
+      pack.levels.forEach(function (lv) {
+        var saved = state.lv[lv.id];
+        var unlocked = Core.isUnlocked(state, lv.id);
+        var b = el('button', 'ca-lvtab' + (unlocked ? '' : ' locked') + (eng.curLevelId === lv.id ? ' active' : ''));
+        var mark = saved && saved.d ? '✔' : (unlocked ? '' : '🔒');
+        b.innerHTML = '<span class="ca-lvnum">' + lv.id + '</span><span class="ca-lvmark">' + mark + '</span>';
+        b.title = lv.title;
+        if (unlocked) b.onclick = function () { startLevel(lv.id); };
+        tabs.appendChild(b);
+      });
+    }
+
+    function startLevel(id, skipIntro) {
+      var lv = pack.levels.filter(function (l) { return l.id === id; })[0];
+      if (!lv) return;
+      var saved = state.lv[id] || {};
+      eng.curLevel = lv;
+      eng.curLevelId = id;
+      eng.goal = lv.goal || 80;
+      eng.stability = (typeof saved.s === 'number') ? saved.s : (lv.startStability || 10);
+      eng.flags = JSON.parse(JSON.stringify(saved.f || {}));
+      eng.curScene = 'present';
+      eng.log = [];
+      // 切关时清掉上一关的浮动文字与交互提示，避免残留叠在新场景上
+      floatLayer.innerHTML = '';
+      var promptEl = document.querySelector('.ca-prompt');
+      if (promptEl) { promptEl.innerHTML = ''; promptEl.style.opacity = '0'; }
+      eng.player.x = (lv.scenes.present.spawn && lv.scenes.present.spawn.x) || 480;
+      eng.player.y = (lv.scenes.present.spawn && lv.scenes.present.spawn.y) || 300;
+      document.getElementById('ca-lvname').textContent = '第 ' + id + ' 关 · ' + lv.title;
+      buildTabs();
+      updateHUD();
+      persist();   // 进入关卡即写回密钥：打开关卡包后自动把旧版密钥升级为带总关数的新版
+      // 开场对话（重来时跳过，避免反复看剧情）
+      var seq = skipIntro ? [] : (lv.intro || []).slice();
+      function step() {
+        if (seq.length) {
+          var line = seq.shift();
+          var who = (pack.characters && pack.characters[line.who]) ? line.who : null;
+          showDialogue(who, line.text, step);
+        } else {
+          eng.running = true;
+          renderScene();   // 强制绘制首帧：否则剧情结束后是空白黑屏，玩家看不到队长/场景
+          updateLog();
+          startLoop();
+        }
+      }
+      step();
+    }
+
+    function updateHUD() {
+      document.getElementById('ca-stabnum').textContent = Math.round(eng.stability);
+      document.getElementById('ca-goal').textContent = eng.goal;
+      document.getElementById('ca-fill').style.width = clamp(eng.stability, 0, 100) + '%';
+      var f = document.getElementById('ca-fill');
+      f.style.background = eng.stability >= eng.goal
+        ? 'linear-gradient(90deg,#39d98a,#7CFFB2)'
+        : 'linear-gradient(90deg,#5b8cff,#b48cff)';
+      var fb = document.getElementById('ca-finish');
+      fb.disabled = eng.stability < eng.goal;
+      fb.style.opacity = eng.stability >= eng.goal ? '1' : '.4';
+    }
+
+    // ---- 渲染场景 ----
+    function curObjects() {
+      var sc = eng.curLevel.scenes[eng.curScene];
+      return sc ? (sc.objects || []) : [];
+    }
+    function nearest() {
+      var objs = curObjects();
+      var best = null, bd = 1e9;
+      for (var i = 0; i < objs.length; i++) {
+        var o = objs[i];
+        var cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+        var dx = cx - (eng.player.x + eng.player.w / 2);
+        var dy = cy - (eng.player.y + eng.player.h / 2);
+        var d = Math.hypot(dx, dy);
+        var reach = (o.reach || 90);
+        if (d < reach && d < bd) { bd = d; best = o; }
+      }
+      return best;
+    }
+
+    function renderScene() {
+      var sc = eng.curLevel.scenes[eng.curScene];
+      ctx.clearRect(0, 0, 960, 540);
+      // 背景
+      var g = ctx.createLinearGradient(0, 0, 0, 540);
+      g.addColorStop(0, sc.bg || '#0b1020');
+      g.addColorStop(1, '#05070f');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 960, 540);
+      // 网格
+      ctx.strokeStyle = 'rgba(120,150,255,0.08)'; ctx.lineWidth = 1;
+      for (var x = 0; x <= 960; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 540); ctx.stroke(); }
+      for (var y = 0; y <= 540; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(960, y); ctx.stroke(); }
+      // 时空标签
+      ctx.fillStyle = sc.accent || '#9fc0ff';
+      ctx.font = 'bold 20px system-ui,sans-serif';
+      ctx.textAlign = 'left'; ctx.fillText(SCENE_LABEL[eng.curScene] + ' · ' + (sc.label || ''), 24, 38);
+      // 物体
+      var objs = curObjects();
+      for (var i = 0; i < objs.length; i++) {
+        var o = objs[i];
+        var near = (nearest() === o);
+        ctx.save();
+        ctx.fillStyle = near ? 'rgba(124,255,178,0.16)' : 'rgba(255,255,255,0.05)';
+        roundRect(o.x, o.y, o.w, o.h, 12); ctx.fill();
+        ctx.strokeStyle = near ? '#7CFFB2' : (sc.accent || '#5b8cff');
+        ctx.lineWidth = near ? 2.5 : 1.2; ctx.stroke();
+        ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(o.emoji || '📦', o.x + o.w / 2, o.y + o.h / 2 - 6);
+        ctx.fillStyle = '#cfe0ff'; ctx.font = '12px system-ui'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(o.name || '', o.x + o.w / 2, o.y + o.h - 8);
+        ctx.restore();
+      }
+      // 队长
+      var p = eng.player;
+      ctx.save();
+      ctx.shadowColor = '#5b8cff'; ctx.shadowBlur = 16;
+      ctx.fillStyle = '#ffd479';
+      ctx.beginPath(); ctx.arc(p.x + p.w / 2, p.y + p.h / 2, p.w / 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#1a1205'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('队长', p.x + p.w / 2, p.y + p.h / 2 + 5);
+      // 交互提示
+      var n = nearest();
+      var prompt = document.querySelector('.ca-prompt');
+      if (prompt) {
+        if (n) {
+          var read = eng.curScene !== 'present' || !n.act;
+          var touchUI = root.classList.contains('ca-touch-on');
+          var how = touchUI ? '点 <b>交互</b> 按钮' : '按 <b>E / 空格</b>';
+          prompt.style.opacity = '1';
+          prompt.innerHTML = how + ' ' + (read ? '查看' : '操作') + '：' + n.name;
+        } else prompt.style.opacity = '0';
+      }
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    function floatText(msg) {
+      if (!msg) return;
+      var f = document.createElement('div');
+      f.className = 'ca-floattxt'; f.textContent = msg;
+      floatLayer.appendChild(f);
+      setTimeout(function () { f.remove(); }, 1400);
+    }
+
+    function updateLog() {
+      logBox.innerHTML = eng.log.map(function (l) {
+        var c = l.d > 0 ? 'pos' : (l.d < 0 ? 'neg' : '');
+        return '<div class="ca-logline ' + c + '">' + l.t + '</div>';
+      }).join('');
+      logBox.style.display = eng.log.length ? 'block' : 'none'; // 空日志不占位（手机端那条空框）
+    }
+
+    // ---- 主循环 ----
+    // 关键修正：循环必须“常驻”自调度——只在 running 时执行移动/渲染，
+    // 但绝不因对话暂停而彻底停掉自己。否则任意一次对话（含交互后的 futureHint）
+    // 都会让 loop 永久死亡，导致“过完剧情后无法游玩”。
+    var lastNearest = null;
+    var loopStarted = false;
+    var wasRunning = false;
+    function loop() {
+      if (eng.running) {
+        var moved = false;
+        var p = eng.player;
+        if (eng.keys['ArrowLeft'] || eng.keys['a'] || eng.keys['A']) { p.x -= p.sp; moved = true; }
+        if (eng.keys['ArrowRight'] || eng.keys['d'] || eng.keys['D']) { p.x += p.sp; moved = true; }
+        if (eng.keys['ArrowUp'] || eng.keys['w'] || eng.keys['W']) { p.y -= p.sp; moved = true; }
+        if (eng.keys['ArrowDown'] || eng.keys['s'] || eng.keys['S']) { p.y += p.sp; moved = true; }
+        p.x = clamp(p.x, 8, 960 - p.w - 8); p.y = clamp(p.y, 8, 540 - p.h - 8);
+        var resumed = !wasRunning; // 对话/暂停结束恢复时强制重绘，避免空白画面
+        if (moved || resumed || nearest() !== lastNearest) { lastNearest = nearest(); renderScene(); }
+      }
+      wasRunning = eng.running;
+      requestAnimationFrame(loop);
+    }
+    function startLoop() { if (loopStarted) return; loopStarted = true; loop(); }
+
+    // ---- 交互 ----
+    function interact() {
+      if (!eng.running) return;
+      var o = nearest();
+      if (!o) return;
+      if (eng.curScene !== 'present' || !o.act) {
+        // 只读时空：展示后果/记录（不扣分）
+        var d = (typeof o.desc === 'function') ? o.desc(eng) : o.desc;
+        showDialogue(null, '【' + o.name + '】' + (d || '（无可读信息）'));
+        return;
+      }
+      var res = o.act(eng) || {};
+      var d2 = (typeof res.d === 'number') ? res.d : 0;
+      eng.add(d2, o.name);
+      if (res.msg) floatText(res.msg);
+      renderScene(); updateLog();
+      // 未来观测随操作可能改变，给个轻提示
+      if (eng.curScene === 'present' && o.futureHint) {
+        showDialogue(null, o.futureHint);
+      }
+    }
+
+    // ---- 对话/立绘覆盖层 ----
+    function showDialogue(who, text, cb) {
+      eng.running = false;
+      var ov = document.querySelector('.ca-dialogue');
+      if (!ov) { ov = el('div', 'ca-dialogue'); root.appendChild(ov); }
+      var ch = (who && pack.characters && pack.characters[who]) ? pack.characters[who] : null;
+      var imgHtml = ch && ch.img
+        ? '<div class="ca-dlg-port"><img src="' + ch.img + '" alt=""></div>'
+        : '<div class="ca-dlg-port none"></div>';
+      ov.innerHTML = imgHtml +
+        '<div class="ca-dlg-body">' +
+        (ch ? '<div class="ca-dlg-name">' + ch.name + '</div>' : '') +
+        '<div class="ca-dlg-text">' + (text || '') + '</div>' +
+        '<div class="ca-dlg-next">点击 / 空格 继续 ▸</div>' +
+        '</div>';
+      ov.classList.add('show');
+      function close() {
+        ov.classList.remove('show');
+        if (cb) { window.removeEventListener('keydown', keyClose); ov.onclick = null; cb(); }
+        else { eng.running = true; renderScene(); }
+      }
+      function keyClose(e) { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); close(); } }
+      if (cb) { ov.onclick = close; window.addEventListener('keydown', keyClose); }
+      else { ov.onclick = close; }
+    }
+
+    function showHelp() {
+      eng.running = false;
+      var ov = el('div', 'ca-help-ov');
+      ov.innerHTML = '<div class="ca-help-box">' +
+        '<h3>时空校准者 · 玩法</h3>' +
+        '<ul>' +
+        '<li>方向键 / WASD 移动<b>队长</b>；手机上用屏上<b>虚拟方向键</b>。</li>' +
+        '<li>靠近物体后按 <b>E / 空格</b>（手机点<b>交互</b>按钮）交互。</li>' +
+        '<li><b>过去 / 未来</b>为只读时空，只能“查看”线索与后果；<b>现在</b>是唯一可操作时空。手机用屏上<b>过去/现在/未来</b>按钮切换。</li>' +
+        '<li>每次操作都会改变<b>时光稳定度</b>——没有标准答案，逻辑自洽的操作加分，冒进/错序的操作扣分。</li>' +
+        '<li>让稳定度达到 <b>' + eng.goal + '%</b> 即可解锁“执行校准 · 过关”。</li>' +
+        '<li>进度写入<b>密钥</b>：每次操作都会实时保存，下次粘贴即可还原到<b>玩到哪一关、稳定度多少</b>。</li>' +
+        '<li>手机上请<b>横屏游玩</b>；操作失误无法达标时，点右上角 <b>重来</b> 重置本关。</li>' +
+        '</ul>' +
+        '<button class="ca-btn" id="ca-help-close">明白了</button>' +
+        '</div>';
+      root.appendChild(ov);
+      ov.classList.add('show');
+      ov.querySelector('#ca-help-close').onclick = function () {
+        ov.remove(); eng.running = true; renderScene();
+      };
+    }
+
+    // ---- 存档：把当前关稳定度/物体状态实时写进密钥并同步给启动器 ----
+    function persist() {
+      if (eng.curLevelId == null) return;
+      var id = eng.curLevelId;
+      var done = !!(state.lv[id] && state.lv[id].d);
+      state.lv[id] = { s: Math.round(eng.stability), d: done, f: JSON.parse(JSON.stringify(eng.flags)) };
+      state.n = pack.levels.length;
+      bubbleKey(Core.encode(state));
+    }
+
+    // ---- 重来本关：清空本关进度与状态，回到初始稳定度 ----
+    function restartLevel() {
+      if (eng.curLevelId == null) return;
+      var id = eng.curLevelId;
+      // 关掉可能压着的对话 / 通关弹层 / 玩法说明
+      root.querySelectorAll('.ca-dialogue.show,.ca-help-ov.show,.ca-win-ov.show').forEach(function (o) {
+        if (o.classList.contains('ca-help-ov') || o.classList.contains('ca-win-ov')) o.remove();
+        else o.classList.remove('show');
+      });
+      delete state.lv[id];
+      state.n = pack.levels.length;
+      bubbleKey(Core.encode(state));
+      startLevel(id, true);   // 跳过剧情，直接重开
+    }
+
+    // ---- 过关 / 存档 ----
+    document.getElementById('ca-finish').onclick = function () {
+      if (eng.stability < eng.goal) return;
+      // 结局对话
+      var seq = (eng.curLevel.outro || []).slice();
+      eng.running = false;
+      function step() {
+        if (seq.length) { var l = seq.shift(); showDialogue(l.who || null, l.text, step); }
+        else finishLevel();
+      }
+      step();
+    };
+
+    function finishLevel() {
+      var id = eng.curLevelId;
+      state.lv[id] = { s: Math.round(eng.stability), d: true, f: JSON.parse(JSON.stringify(eng.flags)) };
+      state.n = pack.levels.length;
+      var key = Core.encode(state);
+      buildTabs();
+      bubbleKey(key);   // 立即同步到启动器，不必等点「返回」
+      // 找下一关：通关后直接续玩，不再强制退出
+      var idx = -1;
+      for (var i = 0; i < pack.levels.length; i++) if (pack.levels[i].id === id) { idx = i; break; }
+      var next = (idx >= 0 && idx + 1 < pack.levels.length) ? pack.levels[idx + 1] : null;
+      var btns = next
+        ? '<button class="ca-btn primary" id="ca-win-next">▶ 进入第 ' + next.id + ' 关 · ' + next.title + '</button>'
+          + '<button class="ca-btn ghost" id="ca-win-ok" style="margin-top:9px">暂停</button>'
+        : '<button class="ca-btn primary" id="ca-win-ok">🏁 三关校准完成 · 查看完整版</button>';
+      var ov = el('div', 'ca-win-ov');
+      ov.innerHTML = '<div class="ca-win-box">' +
+        '<div class="ca-win-title">⏱ ' + (next ? '时空校准完成' : '全卷校准完成') + '</div>' +
+        '<div class="ca-win-sub">' + eng.curLevel.title + ' · 稳定度 ' + Math.round(eng.stability) + '%</div>' +
+        '<div class="ca-win-text">' + (eng.curLevel.win || '时间线已回到稳定基准。')
+          + (next ? ' 下一节点已解锁，可继续校准。' : ' 所有节点均已回到稳定基准。') + '</div>' +
+        '<div class="ca-win-key">本包密钥（已自动同步到启动器，也可复制）：<br><code>' + key + '</code></div>' +
+        btns +
+        '</div>';
+      root.appendChild(ov); ov.classList.add('show');
+      if (next) ov.querySelector('#ca-win-next').onclick = function () { ov.remove(); startLevel(next.id); };
+      ov.querySelector('#ca-win-ok').onclick = function () { ov.remove(); doExit(); };
+    }
+
+    function bubbleKey(key) {
+      if (opts.onSave) opts.onSave(key);
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ type: 'ca-key', key: key }, '*'); } catch (e) {}
+      }
+    }
+
+    function doExit() {
+      eng.running = false;
+      persist();   // 退出前把当前关内进度也写进密钥
+      if (opts.onExit) opts.onExit();
+    }
+
+    // ---- 键盘 ----
+    window.addEventListener('keydown', function (e) {
+      eng.keys[e.key] = true;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].indexOf(e.key) >= 0) e.preventDefault();
+      if (e.key === 'e' || e.key === 'E' || e.key === ' ') {
+        // 若对话开启则交给对话处理
+        if (document.querySelector('.ca-dialogue.show') || document.querySelector('.ca-help-ov.show')) return;
+        interact();
+      }
+      if (e.key === '1') eng.setScene('past');
+      if (e.key === '2') eng.setScene('present');
+      if (e.key === '3') eng.setScene('future');
+    });
+    window.addEventListener('keyup', function (e) { eng.keys[e.key] = false; });
+
+    // ---- 移动端触控：虚拟方向键 + 交互 + 切时空 ----
+    // 启动器内嵌 iframe 在手机上无物理键盘，必须提供屏上操作，否则“过完剧情无法游玩”。
+    function buildTouchControls() {
+      var hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      if (hasTouch) root.classList.add('ca-istouch');
+      if (!hasTouch && window.innerWidth > 860) return; // 纯桌面宽屏（带键盘）不显示
+      root.classList.add('ca-touch-on');
+      var tc = el('div', 'ca-touch');
+      tc.innerHTML =
+        '<div class="ca-pad">' +
+          '<button class="ca-tbtn up"    data-dir="up">▲</button>' +
+          '<button class="ca-tbtn left"  data-dir="left">◀</button>' +
+          '<button class="ca-tbtn right" data-dir="right">▶</button>' +
+          '<button class="ca-tbtn down"  data-dir="down">▼</button>' +
+        '</div>' +
+        '<div class="ca-actions">' +
+          '<div class="ca-scenes">' +
+            '<button class="ca-tbtn scene" data-scene="past">过去</button>' +
+            '<button class="ca-tbtn scene" data-scene="present">现在</button>' +
+            '<button class="ca-tbtn scene" data-scene="future">未来</button>' +
+          '</div>' +
+          '<button class="ca-tbtn act" data-act="1">交互 · E</button>' +
+        '</div>';
+      stage.appendChild(tc);
+
+      var DIRKEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+      tc.querySelectorAll('.ca-tbtn[data-dir]').forEach(function (b) {
+        var key = DIRKEY[b.getAttribute('data-dir')];
+        var press = function (e) { e.preventDefault(); eng.keys[key] = true; };
+        var rel = function (e) { e.preventDefault(); eng.keys[key] = false; };
+        b.addEventListener('touchstart', press, { passive: false });
+        b.addEventListener('touchend', rel, { passive: false });
+        b.addEventListener('touchcancel', rel, { passive: false });
+        b.addEventListener('mousedown', press);   // 桌面调试兼容
+        b.addEventListener('mouseup', rel);
+        b.addEventListener('mouseleave', rel);
+      });
+      tc.querySelectorAll('.ca-tbtn[data-scene]').forEach(function (b) {
+        b.addEventListener('click', function (e) {
+          e.preventDefault();
+          eng.setScene(b.getAttribute('data-scene'));
+          tc.querySelectorAll('.ca-tbtn[data-scene]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+        });
+      });
+      var cur = tc.querySelector('.ca-tbtn[data-scene="' + eng.curScene + '"]');
+      if (cur) cur.classList.add('on');
+      var actBtn = tc.querySelector('[data-act]');
+      var doAct = function (e) { e.preventDefault(); interact(); };
+      actBtn.addEventListener('touchstart', doAct, { passive: false });
+      actBtn.addEventListener('click', doAct);
+
+      // 竖屏引导横屏：触屏设备竖屏时盖一层提示，控件隐藏（不再压住画面）；
+      // 旋转到横屏后自动消失，控件落在画面左右两侧的纯色留白区。
+      if (hasTouch) {
+        var rot = el('div', 'ca-rotate');
+        rot.innerHTML = '<div class="ca-rotate-box">' +
+          '<div class="ca-rotate-ico">↻</div>' +
+          '<h2>请横屏游玩</h2>' +
+          '<p>横屏时，方向与交互按钮位于画面两侧的留白区，<b>不会遮挡场景和队长</b>。</p>' +
+          '<p class="ca-rotate-sub">旋转设备后自动继续，进度不会丢失。</p>' +
+          '<button id="ca-rotate-stay" class="ca-btn ghost">仍要竖屏游玩</button>' +
+          '</div>';
+        root.appendChild(rot);
+        rot.querySelector('#ca-rotate-stay').onclick = function () {
+          root.classList.add('ca-portrait-ok');
+        };
+      }
+    }
+
+    // 启动：先放封面 intro（包级），再进入第 1 关
+    function boot() {
+      var seq = [];
+      // 续玩（密钥已记录进度）时跳过整包开场剧情，直接回到保存的关卡
+      var hasProgress = false;
+      for (var k in state.lv) { if (state.lv.hasOwnProperty(k)) { hasProgress = true; break; } }
+      if (!hasProgress) (pack.intro || []).forEach(function (l) { seq.push(l); });
+      function step() {
+        if (seq.length) { var l = seq.shift(); showDialogue(l.who || null, l.text, step); }
+        else {
+          // 续玩：从密钥记录的「第一个未完成关卡」开始（含关内稳定度与物体状态）
+          startLevel(Core.nextLevel(state));
+        }
+      }
+      step();
+    }
+    // 密钥记录「已静音」时，通知启动器一并静音（音乐由启动器统一播放）
+    if (!eng.musicOn && music.parent && music.parent !== window) {
+      try { music.parent.postMessage({ type: 'ca-music', cmd: 'mute' }, '*'); } catch (e) {}
+    }
+    buildTouchControls();  // 先建触控控件（决定提示文案 / 首帧重绘判断）
+    boot();
+  }
+
+  return { init: init };
+})();
+</script>
+<script>/* 关卡包数据：时空校准者 · 抖音特别篇「推荐流异常」（3 关）
+ * 数值规则（每关统一）：起始 10%，过关目标 80%
+ *   - 主路径全对、不算隐藏加分点：103~107%（落在 100~110%）
+ *   - 错 1 个易错点：83~88%（落在 80~90%，可直接过关）
+ *   - 错 2 个易错点：63~70%（<80，必须找到隐藏加分点才能过关）
+ *   - 错 3 个易错点：即使算上隐藏加分点仍 <80%，只能重来
+ *   - 过去 / 未来不再只是背景：必须分别读取「过去残影」与「未来漏帧」两条线索，
+ *     才能解锁「现在」里的隐藏加分点；过去/未来还提供易错预警与主路径提示。
+ * act(eng) 返回 { d, msg }；只读时空 desc(eng) 可写 flag 记录已读取的线索。
+ * 所有加分/扣分点均一次性 flag，不能靠反复点击刷分。 */
+window.LEVEL_PACK = {
+  code: 'CA-DY-SP1',
+  title: '时空校准者 · 抖音特别篇',
+  subtitle: '三秒循环 / 点赞回响 / 推荐流终局',
+  characters: {
+    captain:    { name: '罕明豪 · 队长',       img: '' },
+    observer:   { name: '临滇川 · 溯光者',     img: '' },
+    seeker:     { name: '杰哥 · 寻迹者',       img: '' },
+    fixer:      { name: '颜值博主 · 纠错者',   img: '' },
+    stabilizer: { name: '贝贝宝 · 稳态者',     img: '' }
+  },
+  intro: [
+    { who: 'observer', text: '警报来自「推荐流」——一条本该三秒滑走的内容，把整座城市的时间卡进了循环。' },
+    { who: 'captain',  text: '这次别急着动手：过去留着残影，未来漏着一帧，答案藏在两头。只看不改，但必须看。' },
+    { who: 'seeker',   text: '规则不变：过去与未来只读，只有「现在」能操作；稳到 80% 执行校准。' },
+    { who: 'captain',  text: '先去第一个卡帧的节点。看全两头，再回现在下手。' }
+  ],
+  levels: [
+
+    /* ============ L1 三秒循环 ============
+       主路径 14+18+20+21+22 = 95 → 105%
+       易错：skip -18 / spam -20 / auto -22
+       隐藏：时间缝原始帧 +20（需 cluePast && clueFuture） */
+    {
+      id: 1, title: '三秒循环', goal: 80, startStability: 10,
+      intro: [
+        { who: 'observer', text: '未来视角：所有人停在同一帧，评论区永远停在 0 条。' },
+        { who: 'seeker',   text: '先切到「过去」和「未来」各看一眼，那里有两头对不上的残影。' }
+      ],
+      outro: [
+        { who: 'observer', text: '循环解开了……未来那一帧终于往前走了。' },
+        { who: 'captain',  text: '第一节点校准完成。下一条时间线，是点赞惹的祸。' }
+      ],
+      win: '未完的结尾被补上，三秒循环解除，推荐流重新向前流动。',
+      scenes: {
+        past: {
+          label: '创作初稿', bg: '#0d1b2a', accent: '#7fb0ff',
+          spawn: { x: 480, y: 300 }, npcs: [],
+          objects: [
+            { id: 'log', name: '创作日志', emoji: '📓', x: 160, y: 190, w: 230, h: 120,
+              desc: function (e) {
+                e.setFlag('cluePast', true);
+                return '【过去·线索①】顺序写得很清楚：先接通小站电源，再从草稿箱找回结尾、补全、校准时间轴，最后发布。'
+                  + '警告三处禁区：跳过片尾、连点刷赞、打开自动续播，都会让循环锁死。'
+                  + '另记：发布前有一帧掉进了「时间缝」，那是额外的稳定锚点。';
+              } },
+            { id: 'trail', name: '未删残影', emoji: '🕸️', x: 580, y: 220, w: 210, h: 120,
+              desc: function (e) {
+                e.setFlag('cluePast', true);
+                return '【过去·残影】那一帧没有进草稿箱，而是卡在时间缝里。记住它的位置：现在创作室右上方、发光的空框。';
+              } }
+          ]
+        },
+        present: {
+          label: '创作室（可操作）', bg: '#0b1622', accent: '#7CFFB2',
+          spawn: { x: 480, y: 340 }, npcs: [],
+          objects: [
+            { id: 'power', name: '小站电源', emoji: '🔌', x: 110, y: 240, w: 90, h: 90,
+              act: function (e) {
+                if (e.flag('power')) return { d: 0, msg: '小站已通电' };
+                e.setFlag('power', true);
+                return { d: 14, msg: '接通小站电源，设备恢复响应' };
+              },
+              futureHint: '未来：创作室灯亮了，草稿箱可读取。' },
+            { id: 'draft', name: '草稿箱', emoji: '📁', x: 240, y: 410, w: 95, h: 80,
+              act: function (e) {
+                if (!e.flag('power')) return { d: 0, msg: '未通电，草稿箱打不开' };
+                if (e.flag('draft')) return { d: 0, msg: '结尾片段已找回' };
+                e.setFlag('draft', true);
+                return { d: 18, msg: '从草稿箱找回未发布的结尾片段' };
+              } },
+            { id: 'ending', name: '补全结尾', emoji: '✂️', x: 390, y: 140, w: 100, h: 90,
+              act: function (e) {
+                if (!e.flag('draft')) return { d: 0, msg: '还没有可用的结尾片段' };
+                if (e.flag('ending')) return { d: 0, msg: '结尾已经补齐' };
+                e.setFlag('ending', true);
+                return { d: 20, msg: '把结尾接回时间线，三秒不再断帧' };
+              },
+              futureHint: '未来：片段完整了，循环出现松动。' },
+            { id: 'axis', name: '时间轴校准', emoji: '⏱️', x: 520, y: 250, w: 100, h: 95,
+              act: function (e) {
+                if (!e.flag('ending')) return { d: 0, msg: '结尾缺失，时间轴无从对齐' };
+                if (e.flag('axis')) return { d: 0, msg: '时间轴已对齐' };
+                e.setFlag('axis', true);
+                return { d: 21, msg: '对齐播放时间轴，结尾与开头衔接' };
+              } },
+            { id: 'publish', name: '发布键', emoji: '🚀', x: 700, y: 390, w: 105, h: 95,
+              act: function (e) {
+                if (!e.flag('axis')) return { d: 0, msg: '时间轴未校准，发布只会延续空循环' };
+                if (e.flag('published')) return { d: 0, msg: '已经重新发布过了' };
+                e.setFlag('published', true);
+                return { d: 22, msg: '重新发布完整内容，时间线恢复推进' };
+              },
+              futureHint: '未来：评论区开始滚动，城市重新向前。' },
+            /* ---- 三个易错点 ---- */
+            { id: 'skip', name: '跳过片尾', emoji: '⏭️', x: 110, y: 410, w: 90, h: 80,
+              act: function (e) {
+                if (e.flag('skip')) return { d: 0, msg: '已跳过片尾' };
+                e.setFlag('skip', true);
+                return { d: -18, msg: '易错①：跳过片尾，三秒循环被锁死' };
+              } },
+            { id: 'spam', name: '连点刷赞', emoji: '👆', x: 800, y: 250, w: 95, h: 80,
+              act: function (e) {
+                if (e.flag('spam')) return { d: 0, msg: '已刷过赞' };
+                e.setFlag('spam', true);
+                return { d: -20, msg: '易错②：盲目刷赞，热度倒灌进昨天' };
+              } },
+            { id: 'auto', name: '自动续播', emoji: '🔁', x: 390, y: 410, w: 95, h: 80,
+              act: function (e) {
+                if (e.flag('auto')) return { d: 0, msg: '自动续播已开启' };
+                e.setFlag('auto', true);
+                return { d: -22, msg: '易错③：打开自动续播，循环无限复写' };
+              } },
+            /* ---- 隐藏加分点：需过去 + 未来双线索 ---- */
+            { id: 'hidden', name: '时间缝原始帧', emoji: '✨', x: 640, y: 130, w: 105, h: 90,
+              act: function (e) {
+                if (e.flag('hidden')) return { d: 0, msg: '原始帧已回收' };
+                if (!e.flag('cluePast') || !e.flag('clueFuture'))
+                  return { d: 0, msg: '线索不足：需先在「过去」与「未来」各读到一条记录' };
+                e.setFlag('hidden', true);
+                return { d: 20, msg: '隐藏加分：回收卡在时间缝里的原始帧，额外锚定时间线' };
+              } }
+          ]
+        },
+        future: {
+          label: '未来观测', bg: '#1a0f2a', accent: '#ff9ff3',
+          spawn: { x: 480, y: 300 }, npcs: [],
+          objects: [
+            { id: 'loop', name: '未来推荐流', emoji: '📱', x: 180, y: 190, w: 230, h: 130,
+              desc: function (e) {
+                return e.flag('published')
+                  ? '画面开始滚动，评论区重新计时 ✅'
+                  : (e.flag('axis') ? '卡帧出现裂缝，等待重新发布 ⏳' : '同一帧循环播放，评论区停在 0 条 ⚠️');
+              } },
+            { id: 'ghost', name: '循环外的漏帧', emoji: '🌌', x: 560, y: 210, w: 230, h: 130,
+              desc: function (e) {
+                e.setFlag('clueFuture', true);
+                return '【未来·线索②】循环之外还浮着一帧没被吞掉的光——它与「过去」的残影是同一帧。'
+                  + '现在去创作室右上方把「时间缝原始帧」捞回来，能额外稳住时间线。';
+              } }
+          ]
+        }
+      }
+    },
+
+    /* ============ L2 点赞回响 ============
+       主路径 14+18+16+20+25 = 93 → 103%
+       易错：boost -15 / repost -18 / mute -20
+       隐藏：未计数的原始赞 +20（需 cluePast && clueFuture） */
+    {
+      id: 2, title: '点赞回响', goal: 80, startStability: 10,
+      intro: [
+        { who: 'observer', text: '未来视角：热度虚高到把昨天的创作者账号一起刷爆，时间线反向倒灌。' },
+        { who: 'fixer',    text: '先看过去的热度源头，再看未来哪一帧没被回响污染，回现在才不会瞎操作。' }
+      ],
+      outro: [
+        { who: 'fixer',    text: '热度归零了，但作品还在。这次留下的是真实回响，不是虚数。' },
+        { who: 'captain',  text: '第二节点稳住了。最后一站：推荐流总控。' }
+      ],
+      win: '点赞回响被切断，热度回到真实刻度，昨天与今天重新分界。',
+      scenes: {
+        past: {
+          label: '热度源头', bg: '#0d1b2a', accent: '#7fb0ff',
+          spawn: { x: 480, y: 300 }, npcs: [],
+          objects: [
+            { id: 'src', name: '原始互动记录', emoji: '🧾', x: 160, y: 190, w: 240, h: 125,
+              desc: function (e) {
+                e.setFlag('cluePast', true);
+                return '【过去·线索①】正确顺序：先切断点赞泵总闸，再归零热度计数器、核对时间戳，然后执行回响回滚，最后过校准闸门。'
+                  + '三处禁区：一键加热、强行转发、切断评论。另：有一条最初的赞从未被回响计入。';
+              } },
+            { id: 'firstlike', name: '第一枚赞', emoji: '💙', x: 570, y: 220, w: 220, h: 120,
+              desc: function (e) {
+                e.setFlag('cluePast', true);
+                return '【过去·残影】第一枚真实的赞留在时间缝隙里，它没有参与倒灌。记住：现在控制室正上方偏右，有一处未被污染的计数。';
+              } }
+          ]
+        },
+        present: {
+          label: '流量控制室（可操作）', bg: '#0b1622', accent: '#7CFFB2',
+          spawn: { x: 480, y: 320 }, npcs: [],
+          objects: [
+            { id: 'pump', name: '点赞泵总闸', emoji: '🔌', x: 110, y: 240, w: 100, h: 95,
+              act: function (e) {
+                if (e.flag('pump')) return { d: 0, msg: '点赞泵已切断' };
+                e.setFlag('pump', true);
+                return { d: 14, msg: '切断点赞泵，停止热度倒灌' };
+              },
+              futureHint: '未来：倒灌停止，计数终于能清零。' },
+            { id: 'counter', name: '热度计数器', emoji: '🔢', x: 250, y: 400, w: 105, h: 90,
+              act: function (e) {
+                if (!e.flag('pump')) return { d: 0, msg: '泵未断就清零，只会立刻回弹' };
+                if (e.flag('counter')) return { d: 0, msg: '计数已归零' };
+                e.setFlag('counter', true);
+                return { d: 18, msg: '把虚高热度归零，刻度回到真实值' };
+              } },
+            { id: 'audit', name: '时间戳校验', emoji: '🕰️', x: 400, y: 140, w: 105, h: 90,
+              act: function (e) {
+                if (!e.flag('pump')) return { d: 0, msg: '泵还在倒灌，校验无意义' };
+                if (e.flag('audit')) return { d: 0, msg: '时间戳已校验' };
+                e.setFlag('audit', true);
+                return { d: 16, msg: '逐条核对互动时间戳，分清昨天与今天' };
+              } },
+            { id: 'rollback', name: '回响回滚', emoji: '↩️', x: 550, y: 250, w: 105, h: 95,
+              act: function (e) {
+                if (!e.flag('counter')) return { d: 0, msg: '虚高计数尚未归零' };
+                if (e.flag('rollback')) return { d: 0, msg: '回响已回滚' };
+                e.setFlag('rollback', true);
+                return { d: 20, msg: '把倒灌进昨天的热度逐帧回滚' };
+              },
+              futureHint: '未来：昨天的账号开始恢复正常。' },
+            { id: 'gate', name: '校准闸门', emoji: '🚪', x: 720, y: 380, w: 105, h: 95,
+              act: function (e) {
+                if (!e.flag('rollback') || !e.flag('audit')) return { d: 0, msg: '回滚与校验未完成，闸门锁定' };
+                if (e.flag('gated')) return { d: 0, msg: '闸门已通过' };
+                e.setFlag('gated', true);
+                return { d: 25, msg: '通过校准闸门，昨天与今天重新分界' };
+              },
+              futureHint: '未来：热度回落为真实刻度，时间不再倒流。' },
+            /* ---- 三个易错点 ---- */
+            { id: 'boost', name: '一键加热', emoji: '🔥', x: 110, y: 410, w: 90, h: 80,
+              act: function (e) {
+                if (e.flag('boost')) return { d: 0, msg: '已加热过' };
+                e.setFlag('boost', true);
+                return { d: -15, msg: '易错①：继续加热，热度彻底失控' };
+              } },
+            { id: 'repost', name: '强行转发', emoji: '📤', x: 400, y: 400, w: 100, h: 80,
+              act: function (e) {
+                if (e.flag('repost')) return { d: 0, msg: '已强行转发' };
+                e.setFlag('repost', true);
+                return { d: -18, msg: '易错②：强行转发，把今天透支给明天' };
+              } },
+            { id: 'mute', name: '切断评论', emoji: '🔇', x: 790, y: 140, w: 100, h: 85,
+              act: function (e) {
+                if (e.flag('mute')) return { d: 0, msg: '评论已切断' };
+                e.setFlag('mute', true);
+                return { d: -20, msg: '易错③：切断评论，真实反馈被一并抹掉' };
+              } },
+            /* ---- 隐藏加分点 ---- */
+            { id: 'hidden', name: '未计数的原始赞', emoji: '✨', x: 620, y: 130, w: 105, h: 90,
+              act: function (e) {
+                if (e.flag('hidden')) return { d: 0, msg: '原始赞已归位' };
+                if (!e.flag('cluePast') || !e.flag('clueFuture'))
+                  return { d: 0, msg: '线索不足：需先在「过去」与「未来」各读到一条记录' };
+                e.setFlag('hidden', true);
+                return { d: 20, msg: '隐藏加分：找回未被回响污染的原始赞，重建真实刻度' };
+              } }
+          ]
+        },
+        future: {
+          label: '未来观测', bg: '#1a0f2a', accent: '#ff9ff3',
+          spawn: { x: 480, y: 300 }, npcs: [],
+          objects: [
+            { id: 'echo', name: '未来回响', emoji: '🌀', x: 180, y: 190, w: 230, h: 130,
+              desc: function (e) {
+                return e.flag('gated') ? '热度回落为真实刻度，昨天不再被改写 ✅'
+                  : (e.flag('pump') ? '倒灌已停，仍需清理与过闸 ⏳' : '昨天的账号被今天的点赞刷爆 ⚠️');
+              } },
+            { id: 'clean', name: '未污染的刻度', emoji: '🌌', x: 560, y: 210, w: 230, h: 130,
+              desc: function (e) {
+                e.setFlag('clueFuture', true);
+                return '【未来·线索②】在满屏虚高数字里，有一格刻度始终没动过——那是唯一真实的赞。'
+                  + '它对应的按钮就在现在控制室上方偏右，找回来可额外稳住时间线。';
+              } }
+          ]
+        }
+      }
+    },
+
+    /* ============ L3 推荐流终局 ============
+       主路径 12+12+12+12+21+28 = 97 → 107%
+       易错：fold -20 / refresh -22 / pin -24
+       隐藏：未分流的旧时间线 +22（需 cluePast && clueFuture） */
+    {
+      id: 3, title: '推荐流终局', goal: 80, startStability: 10,
+      intro: [
+        { who: 'observer', text: '未来视角：整条推荐流被折叠成一帧，所有人的「明天」都没有出现。' },
+        { who: 'captain',  text: '老规矩：过去看分流协议，未来看哪条线还没断，再回总控台动手。' }
+      ],
+      outro: [
+        { who: 'observer', text: '三条时间线重新分流了。明天回来了。' },
+        { who: 'captain',  text: '抖音特别篇全部校准完成。刷到即玩，也能改写结局——下次见。' }
+      ],
+      win: '三枚时间标签重新对齐，推荐流恢复分流，明天重新抵达每一个人。',
+      scenes: {
+        past: {
+          label: '分流协议', bg: '#0d1b2a', accent: '#7fb0ff',
+          spawn: { x: 480, y: 300 }, npcs: [],
+          objects: [
+            { id: 'proto', name: '分流协议', emoji: '📜', x: 160, y: 190, w: 240, h: 125,
+              desc: function (e) {
+                e.setFlag('cluePast', true);
+                return '【过去·线索①】顺序：总控供电 → 过去标签 α → 现在标签 β → 未来标签 γ → 对齐确认 → 基线核心。'
+                  + '三处禁区：折叠推荐流、强制刷新、置顶单帧。另有一条旧时间线当年没能分流，仍被压在缝里。';
+              } },
+            { id: 'oldline', name: '旧时间线残段', emoji: '🕸️', x: 570, y: 220, w: 220, h: 120,
+              desc: function (e) {
+                e.setFlag('cluePast', true);
+                return '【过去·残影】那条未分流的旧线并不危险，反而能补上最后一块稳定度。'
+                  + '它现在挂在总控台右上角、那处没有标签的空框里。';
+              } }
+          ]
+        },
+        present: {
+          label: '推荐流总控台（可操作）', bg: '#0b1622', accent: '#7CFFB2',
+          spawn: { x: 480, y: 320 }, npcs: [],
+          objects: [
+            { id: 'supply', name: '总控供电', emoji: '🔌', x: 110, y: 250, w: 90, h: 90,
+              act: function (e) {
+                if (e.flag('supply')) return { d: 0, msg: '总控台已通电' };
+                e.setFlag('supply', true);
+                return { d: 12, msg: '接通推荐流总控供电' };
+              } },
+            { id: 'tagA', name: '过去标签 α', emoji: '🕰️', x: 240, y: 140, w: 100, h: 90,
+              act: function (e) { return tagAct(e, 0, '过去'); } },
+            { id: 'tagB', name: '现在标签 β', emoji: '⏱️', x: 420, y: 140, w: 100, h: 90,
+              act: function (e) { return tagAct(e, 1, '现在'); } },
+            { id: 'tagC', name: '未来标签 γ', emoji: '⏳', x: 600, y: 140, w: 100, h: 90,
+              act: function (e) { return tagAct(e, 2, '未来'); } },
+            { id: 'align', name: '对齐确认', emoji: '🧭', x: 560, y: 250, w: 105, h: 90,
+              act: function (e) {
+                if (!e.flag('aligned')) return { d: 0, msg: '三枚标签尚未按序对齐' };
+                if (e.flag('alignDone')) return { d: 0, msg: '对齐已确认' };
+                e.setFlag('alignDone', true);
+                return { d: 21, msg: '确认三时对齐，分流通道开启' };
+              },
+              futureHint: '未来：三条时间线开始重新分开。' },
+            { id: 'core', name: '基线核心', emoji: '💠', x: 430, y: 370, w: 120, h: 110,
+              act: function (e) {
+                if (!e.flag('alignDone')) return { d: 0, msg: '分流通道未就绪，核心锁定' };
+                if (e.flag('core')) return { d: 0, msg: '基线已回正' };
+                e.setFlag('core', true);
+                return { d: 28, msg: '启动基线核心，推荐流恢复分流' };
+              },
+              futureHint: '未来：三枚标签各归其位，明天重新出现。' },
+            /* ---- 三个易错点 ---- */
+            { id: 'fold', name: '折叠推荐流', emoji: '📕', x: 110, y: 410, w: 90, h: 80,
+              act: function (e) {
+                if (e.flag('fold')) return { d: 0, msg: '已折叠过' };
+                e.setFlag('fold', true);
+                return { d: -20, msg: '易错①：误折叠推荐流，所有明天压成一帧' };
+              } },
+            { id: 'refresh', name: '强制刷新', emoji: '🔄', x: 770, y: 250, w: 95, h: 85,
+              act: function (e) {
+                if (e.flag('refresh')) return { d: 0, msg: '已强制刷新' };
+                e.setFlag('refresh', true);
+                return { d: -22, msg: '易错②：强制刷新，未校准的标签被全部打乱' };
+              } },
+            { id: 'pin', name: '置顶单帧', emoji: '📌', x: 790, y: 400, w: 95, h: 85,
+              act: function (e) {
+                if (e.flag('pin')) return { d: 0, msg: '已置顶单帧' };
+                e.setFlag('pin', true);
+                return { d: -24, msg: '易错③：置顶单帧，推荐流彻底停止分流' };
+              } },
+            /* ---- 隐藏加分点 ---- */
+            { id: 'hidden', name: '未分流的旧时间线', emoji: '✨', x: 740, y: 130, w: 105, h: 90,
+              act: function (e) {
+                if (e.flag('hidden')) return { d: 0, msg: '旧时间线已接入' };
+                if (!e.flag('cluePast') || !e.flag('clueFuture'))
+                  return { d: 0, msg: '线索不足：需先在「过去」与「未来」各读到一条记录' };
+                e.setFlag('hidden', true);
+                return { d: 22, msg: '隐藏加分：接入未分流的旧时间线，补齐最后一块稳定度' };
+              } }
+          ]
+        },
+        future: {
+          label: '未来观测', bg: '#1a0f2a', accent: '#ff9ff3',
+          spawn: { x: 480, y: 300 }, npcs: [],
+          objects: [
+            { id: 'tomorrow', name: '明天', emoji: '🌅', x: 180, y: 190, w: 230, h: 130,
+              desc: function (e) {
+                return e.flag('core') ? '三条时间线重新分流，崭新的明天展开 ✅'
+                  : (e.flag('aligned') ? '分流通道已就绪，等待基线核心回正 ⏳' : '推荐流被折叠为单帧，明天尚未抵达 ⚠️');
+              } },
+            { id: 'unbroken', name: '未断的旧线', emoji: '🌌', x: 560, y: 210, w: 230, h: 130,
+              desc: function (e) {
+                e.setFlag('clueFuture', true);
+                return '【未来·线索②】有一条很老的线从未断过，只是没接进分流台。'
+                  + '它对应的开关就在现在总控台右上角。两处线索齐了，那处空框才会亮起来。';
+              } }
+          ]
+        }
+      }
+    }
+  ]
+};
+
+/* L3 时间标签按序对齐：过去(0) → 现在(1) → 未来(2)；错序只重置、不扣分（易错点固定为三处） */
+function tagAct(e, idx, label) {
+  if (!e.flag('supply')) return { d: 0, msg: '总控台未通电' };
+  if (e.flag('aligned')) return { d: 0, msg: '三枚标签已对齐' };
+  var done = e.flag('tagDone') || {};
+  if (done[idx]) return { d: 0, msg: label + '标签已就位' };
+  var seq = e.flag('seq') || 0;
+  if (idx === seq) {
+    done[idx] = true;
+    e.setFlag('tagDone', done);
+    e.setFlag('seq', seq + 1);
+    if (seq === 2) {
+      e.setFlag('aligned', true);
+      return { d: 12, msg: '三枚时间标签按序对齐，可点「对齐确认」' };
+    }
+    return { d: 12, msg: label + '标签对齐' };
+  }
+  done = {};
+  e.setFlag('tagDone', done);
+  e.setFlag('seq', 0);
+  return { d: 0, msg: label + '标签错序，请按 过去 → 现在 → 未来 重来（不扣分）' };
+}
+</script>
+<script>
+(function(){
+  var pack = window.LEVEL_PACK;
+  var isChild = (window.parent && window.parent !== window);
+  function curKey(){ return window.__lastKey || window.__bootKey || (new URLSearchParams(location.search).get('key')) || ''; }
+  try {
+    var __saved = localStorage.getItem('ca-dy-save');
+    if (__saved && !new URLSearchParams(location.search).get('key')) window.__bootKey = __saved;
+  } catch(e) {}
+  var opts = {
+    music: { path: '', parent: isChild ? window.parent : null },
+    onSave: function(key){ window.__lastKey = key; try{ localStorage.setItem('ca-dy-save', key); }catch(e){} },
+    onExit: function(){
+      if(isChild){ window.parent.postMessage({type:'ca-exit'}, '*'); return; }
+      var key = curKey();
+      var st = window.CACore.decode(key);
+      var total = pack.levels.length;
+      var done = 0;
+      if (st && st.lv) { for (var i=1;i<=total;i++){ if(st.lv[i] && st.lv[i].d) done++; } }
+      var finished = done >= total;
+      var ov = document.createElement('div');
+      ov.className = 'ca-win-ov show';
+      var box = document.createElement('div');
+      box.className = 'ca-win-box';
+      if (finished) {
+        box.innerHTML =
+          '<div class="ca-win-title">🎉 三关校准完成</div>'
+          + '<div class="ca-win-sub">抖音特别篇 · 推荐流异常</div>'
+          + '<div class="ca-win-text">特别篇到此结束。完整版《时空校准者 · CA Timeline》包含第一卷全部关卡、主题曲《时光校准》、六位角色素材与企划文档，继续校准剩下的时间线吧。</div>'
+          + '<a class="ca-btn primary" id="ca-full-btn" href="https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-full" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-top:10px">⬇ 下载完整版（GitHub Releases）</a>'
+          + '<a class="ca-btn ghost" id="ca-full-zip" href="https://github.com/sumrinCN/CaTimeLine/releases/download/v1.0-full/CaTimeLine-Full.zip" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-top:9px">直接下载完整合集 ZIP（约 37MB）</a>'
+          + '<button class="ca-btn ghost" id="ca-replay" style="margin-top:9px">🔄 再玩一次</button>';
+      } else {
+        box.innerHTML =
+          '<div class="ca-win-title">⏸ 已暂停</div>'
+          + '<div class="ca-win-sub">进度已保存在本机</div>'
+          + '<div class="ca-win-text">当前完成 ' + done + '/' + total + ' 关，关闭页面后再打开可继续。</div>'
+          + '<button class="ca-btn primary" id="ca-resume" style="margin-top:10px">▶ 继续游戏</button>'
+          + '<button class="ca-btn ghost" id="ca-restart" style="margin-top:9px">🔄 重新开始</button>';
+      }
+      ov.appendChild(box);
+      document.body.appendChild(ov);
+      var resume = box.querySelector('#ca-resume');
+      if (resume) resume.onclick = function(){ ov.remove(); };
+      var restart = box.querySelector('#ca-restart');
+      if (restart) restart.onclick = function(){
+        try { localStorage.removeItem('ca-dy-save'); } catch(e){}
+        location.reload();
+      };
+      var replay = box.querySelector('#ca-replay');
+      if (replay) replay.onclick = function(){
+        try { localStorage.removeItem('ca-dy-save'); } catch(e){}
+        location.reload();
+      };
+    }
+  };
+  CAEngine.init(document.getElementById('game'), pack, opts);
+})();
+</script>
+</body>
+</html>

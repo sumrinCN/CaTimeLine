@@ -15,6 +15,7 @@ CA 虚构企划旗下的视觉小说 / 解谜闯关游戏 Demo。世界线出现
 | [启动器 v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-launcher) | `CaTimeLine-Launcher.zip` | 启动器（必下） | 想自己导入数据包的玩家 |
 | [第一卷 v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-vol1) | `CaTimeLine-Vol1.zip` | 启动器 + 第一卷数据包 | 直接玩第一卷 |
 | [抖音特别篇 v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-douyinsp1) | `CaTimeLine-DouyinSP1.zip` | 启动器 + 抖音特别篇数据包 | 直接玩抖音特别篇 |
+| [抖音特别篇·小站版 v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-douyinsite) | `CaTimeLine-DouyinSite.html` | 单个 HTML，免启动器，仅含抖音特别篇 3 关；通关后引导下载完整版 | 抖音小站 / 网页托管 |
 | [Demo v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-demo) | `CaTimeLine-Demo.zip` | 独立 Demo（无需启动器） | 只想快速试玩 |
 | [完整合集 v1.0](https://github.com/sumrinCN/CaTimeLine/releases/tag/v1.0-full) | `CaTimeLine-Full.zip` | 全部文件与素材 | 收藏/二次创作 |
 
@@ -37,6 +38,7 @@ CaTimeLine/
 ├── 时空校准者-CA-Timeline游戏（demo）.html  # 独立可玩的 5 关 Demo
 ├── 时空校准者-第一卷.json                 # 第一卷数据包（CA-VOL1）
 ├── 时空校准者-抖音特别篇.json             # 抖音特别篇数据包（CA-DY-SP1）
+├── 时空校准者-抖音特别篇-小站版.html       # 抖音小站版（单文件、免启动器、通关引导完整版）
 ├── 《时空校准者·CA Timeline》企划.docx      # 企划设定文档
 ├── 时光校准.flac                         # 主题曲《时光校准》
 ├── 时光校准歌词.docx                     # 主题曲歌词
